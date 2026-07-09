@@ -1,0 +1,173 @@
+@model GPRSAdminPanel.Models.TransferFilterViewModel
+@using GPRSAdminPanel.Constants
+@using GPRSAdminPanel.Models
+@using GPRSAdminPanel.Services
+@{
+    ViewData["Title"] = "Начисления МБ";
+    var showByColumn = Model.Source == TransferSource.TransferRequests3;
+}
+
+<h2 class="mb-4">@ViewData["Title"]</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get" id="filterForm">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label asp-for="Source" class="form-label"></label>
+                    <select asp-for="Source" class="form-select" asp-items="Html.GetEnumSelectList<TransferSource>()"></select>
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="DateFrom" class="form-label"></label>
+                    <input asp-for="DateFrom" class="form-control" type="date" />
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="DateTo" class="form-label"></label>
+                    <input asp-for="DateTo" class="form-control" type="date" />
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="Msisdn" class="form-label"></label>
+                    <input asp-for="Msisdn" class="form-control" placeholder="992..." />
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="PageSize" class="form-label"></label>
+                    <select asp-for="PageSize" class="form-select">
+                        @foreach (var size in TransferFilterViewModel.PageSizeOptions)
+                        {
+                            <option value="@size" selected="@(Model.PageSize == size)">@size</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-check mt-4">
+                        <input asp-for="SuccessfulOnly" class="form-check-input" />
+                        <label asp-for="SuccessfulOnly" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col">
+                    <button type="submit" class="btn btn-primary">Применить фильтр</button>
+                    <a asp-action="Export"
+                       asp-route-Source="@Model.Source"
+                       asp-route-DateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                       asp-route-DateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                       asp-route-Msisdn="@Model.Msisdn"
+                       asp-route-SuccessfulOnly="@Model.SuccessfulOnly"
+                       class="btn btn-success">
+                        Экспорт в Excel
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="text-muted">
+        Источник: <strong>@TransferQueryService.GetSourceDisplayName(Model.Source)</strong> |
+        Всего записей: <strong>@Model.TotalCount</strong>
+    </span>
+    @if (Model.TotalPages > 0)
+    {
+        <span class="text-muted">Страница @Model.Page из @Model.TotalPages</span>
+    }
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover table-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>MSISDN</th>
+                <th>Amount</th>
+                <th>TraficName</th>
+                @if (showByColumn) { <th>By</th> }
+                <th>Comment</th>
+                <th>retCode</th>
+                <th>Status</th>
+                <th>CreatedDate</th>
+                <th>TransferMsisdn</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Records.Any())
+            {
+                <tr>
+                    <td colspan="@(showByColumn ? 10 : 9)" class="text-center text-muted py-4">
+                        Записи не найдены
+                    </td>
+                </tr>
+            }
+            @foreach (var item in Model.Records)
+            {
+                <tr class="@(item.RetCode == 0 ? "" : "table-warning")">
+                    <td>@item.Id</td>
+                    <td>@item.Msisdn</td>
+                    <td>@item.Amount</td>
+                    <td>@item.TraficName</td>
+                    @if (showByColumn) { <td>@item.By</td> }
+                    <td>@item.Comment</td>
+                    <td>
+                        @if (item.RetCode == 0)
+                        {
+                            <span class="badge bg-success">@item.RetCode</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">@item.RetCode</span>
+                        }
+                    </td>
+                    <td>@item.Status</td>
+                    <td>@(item.CreatedDate?.ToString("dd.MM.yyyy HH:mm"))</td>
+                    <td>@item.TransferMsisdn</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-Source="@Model.Source"
+                   asp-route-DateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                   asp-route-DateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                   asp-route-Msisdn="@Model.Msisdn"
+                   asp-route-SuccessfulOnly="@Model.SuccessfulOnly"
+                   asp-route-PageSize="@Model.PageSize"
+                   asp-route-Page="@(Model.Page - 1)">«</a>
+            </li>
+            @{
+                var startPage = Math.Max(1, Model.Page - 2);
+                var endPage = Math.Min(Model.TotalPages, Model.Page + 2);
+            }
+            @for (var p = startPage; p <= endPage; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-Source="@Model.Source"
+                       asp-route-DateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                       asp-route-DateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                       asp-route-Msisdn="@Model.Msisdn"
+                       asp-route-SuccessfulOnly="@Model.SuccessfulOnly"
+                       asp-route-PageSize="@Model.PageSize"
+                       asp-route-Page="@p">@p</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-Source="@Model.Source"
+                   asp-route-DateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                   asp-route-DateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                   asp-route-Msisdn="@Model.Msisdn"
+                   asp-route-SuccessfulOnly="@Model.SuccessfulOnly"
+                   asp-route-PageSize="@Model.PageSize"
+                   asp-route-Page="@(Model.Page + 1)">»</a>
+            </li>
+        </ul>
+    </nav>
+}
