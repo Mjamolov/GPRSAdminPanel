@@ -1,0 +1,43 @@
+@model GPRSAdminPanel.Models.UserListItemViewModel
+@using GPRSAdminPanel.Models
+@{
+    ViewData["Title"] = "Удалить пользователя";
+    var isCurrentUser = (bool)(ViewBag.IsCurrentUser ?? false);
+}
+
+<h2 class="mb-4 text-danger">@ViewData["Title"]</h2>
+
+@if (isCurrentUser)
+{
+    <div class="alert alert-warning">Нельзя удалить свою учётную запись.</div>
+}
+else
+{
+    <div class="alert alert-warning">Вы уверены, что хотите удалить этого пользователя?</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Логин</dt>
+    <dd class="col-sm-9">@Model.UserName</dd>
+    <dt class="col-sm-3">Имя</dt>
+    <dd class="col-sm-9">@(Model.FirstName ?? "—")</dd>
+    <dt class="col-sm-3">Фамилия</dt>
+    <dd class="col-sm-9">@(Model.LastName ?? "—")</dd>
+    <dt class="col-sm-3">Роль</dt>
+    <dd class="col-sm-9">
+        @(UserFormViewModel.RoleDisplayNames.TryGetValue(Model.Role, out var roleName) ? roleName : Model.Role)
+    </dd>
+</dl>
+
+@if (!isCurrentUser)
+{
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Удалить</button>
+        <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+    </form>
+}
+else
+{
+    <a asp-action="Index" class="btn btn-secondary">Назад</a>
+}

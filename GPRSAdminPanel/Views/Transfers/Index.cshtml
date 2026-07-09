@@ -101,7 +101,7 @@
             }
             @foreach (var item in Model.Records)
             {
-                <tr class="@(item.RetCode == 0 ? "" : "table-warning")">
+                <tr class="@(item.RetCode == "0" ? "" : "table-warning")">
                     <td>@item.Id</td>
                     <td>@item.Msisdn</td>
                     <td>@item.Amount</td>
@@ -109,7 +109,7 @@
                     @if (showByColumn) { <td>@item.By</td> }
                     <td>@item.Comment</td>
                     <td>
-                        @if (item.RetCode == 0)
+                        @if (item.RetCode == "0")
                         {
                             <span class="badge bg-success">@item.RetCode</span>
                         }

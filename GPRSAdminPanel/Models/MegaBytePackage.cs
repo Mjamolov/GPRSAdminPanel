@@ -11,5 +11,5 @@ public class MegaBytePackage
     public int MegaBytes { get; set; }
 
     [Display(Name = "Дата добавления")]
-    public DateTime AddedDate { get; set; }
+    public DateTime? AddedDate { get; set; }
 }

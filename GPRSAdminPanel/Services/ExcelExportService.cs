@@ -33,14 +33,14 @@ public class ExcelExportService
             var col = 1;
             worksheet.Cell(row + 2, col++).Value = r.Id;
             worksheet.Cell(row + 2, col++).Value = r.Msisdn ?? "";
-            worksheet.Cell(row + 2, col++).Value = r.Amount;
+            worksheet.Cell(row + 2, col++).Value = r.Amount ?? "";
             worksheet.Cell(row + 2, col++).Value = r.TraficName ?? "";
 
             if (source == TransferSource.TransferRequests3)
                 worksheet.Cell(row + 2, col++).Value = r.By ?? "";
 
             worksheet.Cell(row + 2, col++).Value = r.Comment ?? "";
-            worksheet.Cell(row + 2, col++).Value = r.RetCode;
+            worksheet.Cell(row + 2, col++).Value = r.RetCode ?? "";
             worksheet.Cell(row + 2, col++).Value = r.Status ?? "";
             worksheet.Cell(row + 2, col++).Value = r.CreatedDate?.ToString("yyyy-MM-dd HH:mm:ss") ?? "";
             worksheet.Cell(row + 2, col).Value = r.TransferMsisdn ?? "";
@@ -67,7 +67,7 @@ public class ExcelExportService
         {
             worksheet.Cell(i + 2, 1).Value = packages[i].Id;
             worksheet.Cell(i + 2, 2).Value = packages[i].MegaBytes;
-            worksheet.Cell(i + 2, 3).Value = packages[i].AddedDate.ToString("yyyy-MM-dd HH:mm:ss");
+            worksheet.Cell(i + 2, 3).Value = packages[i].AddedDate?.ToString("yyyy-MM-dd HH:mm:ss") ?? "";
         }
 
         worksheet.Columns().AdjustToContents();

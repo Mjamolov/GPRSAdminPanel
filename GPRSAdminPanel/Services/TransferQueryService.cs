@@ -158,7 +158,7 @@ public class TransferQueryService
         }
 
         if (filter.SuccessfulOnly)
-            query = query.Where(e => e.RetCode == 0);
+            query = query.Where(e => e.RetCode == "0");
 
         return query;
     }

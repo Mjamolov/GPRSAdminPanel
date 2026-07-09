@@ -38,7 +38,7 @@
                 <tr>
                     <td>@item.Id</td>
                     <td>@item.MegaBytes</td>
-                    <td>@item.AddedDate.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@item.AddedDate?.ToString("dd.MM.yyyy HH:mm")</td>
                     <td>
                         <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Изменить</a>
                         <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Удалить</a>

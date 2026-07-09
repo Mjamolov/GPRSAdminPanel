@@ -15,7 +15,7 @@
     <dt class="col-sm-3">Мегабайты</dt>
     <dd class="col-sm-9">@Model.MegaBytes</dd>
     <dt class="col-sm-3">Дата добавления</dt>
-    <dd class="col-sm-9">@Model.AddedDate.ToString("dd.MM.yyyy HH:mm")</dd>
+    <dd class="col-sm-9">@Model.AddedDate?.ToString("dd.MM.yyyy HH:mm")</dd>
 </dl>
 
 <form asp-action="Delete" method="post">
